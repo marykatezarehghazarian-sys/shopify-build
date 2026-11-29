@@ -61,3 +61,4 @@ Store: cawmd9-ya.myshopify.com
   - I kept that version and didn't overwrite it. Tested on mobile: drawer remove goes 3 → 2 lines, the badge updates and the drawer stays open; cart page remove works; no JS errors.
   - My initCartChange and the .mk-qty CSS are still live but unused (nothing has data-cart-line). theme-gallery/sections now mirror the live versions.
   - Backups of the earlier files: backup-gallery-*.before-cart-remove.
+- 2026-11-29: Silver Man Wall Sculpture price $0.00 → $100.00 (user).
