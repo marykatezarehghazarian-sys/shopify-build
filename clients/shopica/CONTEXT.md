@@ -98,3 +98,26 @@ Store: shopica-pty-ltd.myshopify.com
   - Tested with Starshipit Tools → Test rates (Use JSON, Shopify format, items with sku): lamp to 2000 and DGS054 to Parramatta 2150 give $35 / $149; other SKU to 2000 and lamp to Melbourne 3000 give normal MyPost rates. A cart with a floor lamp plus other items to Sydney metro gets only the lamp options.
   - Logged in with the owner's password from chat; nothing stored, session file deleted.
   - Still to do: Merchant Center manual shipping for floor lamps (needs Rami's access).
+
+- 2026-12-02 FIXED SYDNEY DELIVERY for 29 collections (Rami's WhatsApp list; user confirmed: keep free delivery on free items until after Christmas, bedroom packages $85/$249, competitor wording).
+  - Wording at checkout: "Standard delivery" – Fast delivery to your front door; "Premium delivery" – Delivery, assembly, packaging removal & recycling. Also applied to floor lamps.
+  - Tiers (collections in starshipit-fixed-delivery-collections.json, SKUs in starshipit-fixed-delivery-skus.json, taken from the public /collections/<handle>/products.json on 2 Dec; a SKU in 2 tiers gets the higher one):
+    - A $35/$149 (179 SKUs): floor lamps, bedside tables, mattresses, coffee & side tables, outdoor coffee tables, console & hall tables, indoor dining chairs & stools, high chairs & bouncers.
+    - B $85/$149 (183): dining tables, buffets & sideboards, entertainment & TV units, armchairs & ottomans, tallboys, dressers & mirrors, kids beds, cots, changing tables & drawers, baby wardrobes, nursery chairs, outdoor dining tables, outdoor dining chairs, egg chairs, outdoor lounges & sofas.
+    - C $85/$249 (127): beds, bedroom packages, lounges & sofa beds, indoor dining settings, outdoor dining settings, outdoor lounge settings.
+  - How it's built in Starshipit:
+    - A = Plain Label "Flat Rate" table (SYDSTD 999|35, SYDPREM 999|149).
+    - B and C = Sendle table rates (SYDSTD 999|85, SYDPREM 999|149); Sendle "Show on checkout" switched ON. Safe because the PO Box rules limit every other order to Allied/MyPost.
+    - C also gets the margin rule: Sendle, Add Amount, SYDPREM +100.
+    - All rows: AU, postcodes 1000-1935,2000-2249,2555-2570,2740-2777,2890-2897.
+  - Rules (classic page), each = Destination Post Code - AU Contains <same metro list as the free rules> AND Item SKU Contains <tier SKUs> AND Item SKU Does not contain <140 free-delivery SKUs>:
+    1. B+C SKUs → Set Carriers for Checkout: Sendle
+    2. A SKUs → Set Carriers: Plain Label (replaced the old floor-lamp-only rule)
+    3. PO Box True / PO Box False rules come after these.
+    4. Margin: C SKUs → Set Margin: Sendle Add Amount SYDPREM 100, above the two Order Weight margin rules.
+    - First matching rule per action wins, so mixed carts: B or C beats A, and any C item makes Premium $249.
+  - The "does not contain free SKUs" condition keeps free-delivery items free, including a cart that mixes a free item with a fixed-price item (that cart gets the free/live rates). After Christmas: delete the free rules and remove that condition (scheduled task trig_01Rhg1u1HuHMDWtvVSRLFdXT, 27 Dec, updated with these steps). Currently free and waiting: beds, bedroom packages, dressers & mirrors (13 of 14), kids beds, lounges & sofa beds, outdoor lounges & sofas, outdoor lounge settings.
+  - Tested in Test rates (13 cases) and all correct: bedside 2000 $35/$149; lamp Parramatta $35/$149; dining table $85/$149; cot Penrith $85/$149; dining set $85/$249; outdoor set Parramatta $85/$249; mixed B+C $85/$249; mixed A+B $85/$149; free bed / free lounge / bed+bedside: Free Shipping; dining table to Melbourne and other products: normal MyPost rates.
+  - New products in these collections are NOT picked up automatically (rules match SKUs), so re-run the list when Rami adds products. PO Box/parcel-locker addresses in Sydney with these items also get the fixed options.
+  - Merchant Center still shows the old A$9.95 flat rate (Rami's 'feed' complaint); it needs shipping labels + postcode-group services in Merchant Center (Rami's access).
+  - Logged in with the owner's Starshipit password from chat; not stored, session emptied after.
